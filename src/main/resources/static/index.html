@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Hệ Thống Thư Viện - Trang Chủ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark mb-5">
+  <div class="container">
+    <span class="navbar-brand">📚 Library Manager</span>
+    <button onclick="logout()" class="btn btn-outline-danger btn-sm">Đăng xuất</button>
+  </div>
+</nav>
+
+<div class="container text-center">
+  <h1 class="mb-4" id="welcome-text">Chào mừng bạn!</h1>
+  <div class="row mt-5">
+    <div class="col-md-6">
+      <div class="card shadow p-4">
+        <h3>📦 Quản Lý Sách</h3>
+        <p>Thêm, sửa, xóa và tra cứu kho sách.</p>
+        <a href="books.html" class="btn btn-primary">Vào quản lý</a>
+      </div>
+    </div>
+    <div class="col-md-6" id="admin-management-btn">
+      <div class="card shadow p-4">
+        <h3>👤 Quản Lý Admin</h3>
+        <p>Quản lý danh sách nhân viên điều hành.</p>
+        <a href="admins.html" class="btn btn-success">Vào quản lý</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+        // KIỂM TRA BẢO MẬT: Nếu chưa đăng nhập thì bắt về trang login
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+        //Lấy dữ liệu từ Storage
+         const userRole =localStorage.getItem("userRole");
+         const fullName =localStorage.getItem("fullName");
+        if(fullName)
+        {
+          document.getElementById("welcome-text").innerText="Chào mừng "+ fullName;
+        }
+        function logout() {
+            localStorage.clear();
+            window.location.href = "login.html";
+        }
+        //Quyền quản trị viên
+        if(userRole!=="SUPER_ADMIN"){
+          document.getElementById("admin-management-btn").style.display="none";
+        }
+    </script>
+</body>
+</html>

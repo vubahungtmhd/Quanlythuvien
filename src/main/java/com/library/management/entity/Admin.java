@@ -15,7 +15,16 @@ public class Admin {
   private String fullName;
   @Column(nullable = false)
   private String passWord;
-  //Sau này hãy thêm phân quyền cho Admin quản lý tất cả admin và cũng thêm được sách, và chỉ thêm sách...
+  private String role;
+
+  public void setRole(String role) {
+    this.role = role;
+  }
+
+  public String getRole() {
+    return role;
+  }
+//Sau này hãy thêm phân quyền cho Admin quản lý tất cả admin và cũng thêm được sách, và chỉ thêm sách...
 
   public Integer getId() {
     return id;
@@ -48,4 +57,5 @@ public class Admin {
   public void setPassWord(String passWord) {
     this.passWord = passWord;
   }
+
 }

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Quản Lý Nhân Viên Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+        .header-section { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+    </style>
+</head>
+<body class="container mt-5">
+<div class="header-section shadow-sm">
+  <h2 class="text-success">👤 Quản Lý Nhân Viên Admin</h2>
+  <p class="text-muted">Thêm mới hoặc quản lý danh sách tài khoản quản trị viên.</p>
+  <a href="index.html" class="btn btn-outline-secondary btn-sm">← Quay lại Trang chủ</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header bg-success text-white">Thêm tài khoản Admin mới</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <input type="text" id="userName" class="form-control" placeholder="Tên đăng nhập (userName)">
+      </div>
+      <div class="col-md-3">
+        <input type="text" id="fullName" class="form-control" placeholder="Họ và tên">
+      </div>
+      <div class="col-md-3">
+        <input type="password" id="passWord" class="form-control" placeholder="Mật khẩu">
+      </div>
+      <div class="col-md-3">
+        <button onclick="registerAdmin()" class="btn btn-success w-100">Tạo tài khoản</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<table class="table table-hover border">
+  <thead class="table-light">
+  <tr>
+    <th>ID</th>
+    <th>Tên Đăng Nhập</th>
+    <th>Họ Và Tên</th>
+    <th>Hành Động</th>
+  </tr>
+  </thead>
+  <tbody id="adminTable">
+  </tbody>
+</table>
+
+<script>
+
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            alert("Vui lòng đăng nhập trước!");
+            window.location.href = "login.html";
+        }
+        else if(localStorage.getItem("userRole")!=="SUPER_ADMIN")
+        {
+          alert("Bạn không có quyền truy cập vào trang này!");
+          window.location.href="index.html";
+        }
+        const apiUrl = '/api/admins'; // Hãy đảm bảo bạn đã có AdminController với đường dẫn này
+
+        // 1. Lấy danh sách Admin từ Database
+        function loadAdmins() {
+            fetch(apiUrl)
+                .then(res => res.json())
+                .then(data => {
+                    let rows = '';
+                    data.forEach(admin => {
+                        rows += `<tr>
+                            <td>${admin.id}</td>
+                            <td><strong>${admin.userName}</strong></td>
+                            <td>${admin.fullName}</td>
+                            <td>
+                                <button class="btn btn-outline-danger btn-sm" onclick="deleteAdmin(${admin.id})">Gỡ quyền</button>
+                            </td>
+                        </tr>`;
+                    });
+                    document.getElementById('adminTable').innerHTML = rows;
+                })
+                .catch(err => console.error("Lỗi khi load admin:", err));
+        }
+
+        // 2. Hàm đăng ký Admin mới
+        function registerAdmin() {
+            const adminData = {
+                userName: document.getElementById('userName').value,
+                fullName: document.getElementById('fullName').value,
+                passWord: document.getElementById('passWord').value
+                role:"STAFF"
+            };
+
+            if(!adminData.userName || !adminData.passWord) {
+                alert("Vui lòng nhập đủ Username và Mật khẩu!");
+                return;
+            }
+
+            fetch(apiUrl + '/register', { // Link này phải khớp với @PostMapping trong AdminController
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(adminData)
+            })
+            .then(res => {
+                if(res.ok) {
+                    alert("Tạo Admin thành công!");
+                    loadAdmins(); // Cập nhật lại bảng
+                    // Xóa trắng form
+                    document.getElementById('userName').value = '';
+                    document.getElementById('fullName').value = '';
+                    document.getElementById('passWord').value = '';
+                } else {
+                    alert("Lỗi khi tạo Admin!");
+                }
+            });
+        }
+
+        // 3. Xóa Admin
+        function deleteAdmin(id) {
+            if(confirm('Bạn có chắc muốn gỡ quyền Admin này?')) {
+                fetch(`${apiUrl}/${id}`, { method: 'DELETE' })
+                    .then(() => loadAdmins());
+            }
+        }
+
+        // Khởi chạy khi load trang
+        loadAdmins();
+    </script>
+</body>
+</html>
